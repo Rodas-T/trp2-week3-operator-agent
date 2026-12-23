@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Database/runtime data
+data/
+*.db
+*.db-wal
+*.db-shm
+memory/*.json.tmp
+
+# Traces and logs
+traces/*
+!traces/.gitkeep
+*.log
+
+# Kill switch (runtime safety artifact)
+KILL_SWITCH
+
+# Editor/OS
+.vscode/
+.idea/
+.DS_Store
+# Private assessment reference material
+.w2_reference/

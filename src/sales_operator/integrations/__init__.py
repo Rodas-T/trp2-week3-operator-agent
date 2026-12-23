@@ -1,0 +1,1 @@
+"""Integrations: Sim Hours adapter (opt-in, never invents contracts)."""

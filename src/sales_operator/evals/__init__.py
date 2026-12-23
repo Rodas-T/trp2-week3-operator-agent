@@ -1,0 +1,1 @@
+"""Sales-cycle evaluation harness (30 prospects, four-week offline simulation)."""

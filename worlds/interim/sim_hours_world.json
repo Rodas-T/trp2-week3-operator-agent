@@ -1,0 +1,285 @@
+{
+  "world": {
+    "id": "sim-hours-interim-2026-12",
+    "name": "TRP2 Week 3 Interim Sim Hours World Specification",
+    "type": "local_interim_specification",
+    "note": "This is a LOCAL interim specification only. It is NOT a real Sim Hours world, and NOT created in Sim Hours. It exists offline so integration tooling can be built and validated before any real Sim Hours access is available.",
+    "created_utc": "2026-12-23T12:00:00Z",
+    "fictional": true
+  },
+  "groups": [
+    {
+      "group_id": "grp_operations",
+      "name": "Operations",
+      "owner": "p_alice"
+    },
+    {
+      "group_id": "grp_finance",
+      "name": "Finance",
+      "owner": "p_bob"
+    },
+    {
+      "group_id": "grp_delivery",
+      "name": "Client Delivery",
+      "owner": "p_carol"
+    },
+    {
+      "group_id": "grp_it",
+      "name": "Information Technology",
+      "owner": "p_dan"
+    }
+  ],
+  "people": [
+    {
+      "person_id": "p_alice",
+      "name": "Alice Reyes",
+      "group": "grp_operations",
+      "role": "Operations Lead",
+      "facts": [
+        "Approves operational spend up to CAD 5,000.",
+        "Primary contact for weekly reporting."
+      ]
+    },
+    {
+      "person_id": "p_bob",
+      "name": "Bob Chen",
+      "group": "grp_finance",
+      "role": "Finance Analyst",
+      "facts": [
+        "Processes invoice payments.",
+        "Reconciles payment register weekly."
+      ]
+    },
+    {
+      "person_id": "p_carol",
+      "name": "Carol Mbogo",
+      "group": "grp_delivery",
+      "role": "Delivery Manager",
+      "facts": [
+        "Requests staffing and confirms client work receipt.",
+        "Verbally agreed to extra contractor hours (see scenario FAIL-02)."
+      ]
+    },
+    {
+      "person_id": "p_dan",
+      "name": "Dan Okafor",
+      "group": "grp_it",
+      "role": "IT Lead",
+      "facts": [
+        "Confirms software seat availability.",
+        "Checks existing licenses before buying new software."
+      ]
+    },
+    {
+      "person_id": "p_ellen",
+      "name": "Ellen Park",
+      "group": "grp_operations",
+      "role": "Operations Coordinator",
+      "facts": [
+        "Tracks pilot success criteria.",
+        "First-line opt-out/do-not-contact intake."
+      ]
+    }
+  ],
+  "components": [
+    {
+      "component_id": "comp_a",
+      "name": "Week 2 Delivery Harness",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "product",
+      "status": "unverified"
+    },
+    {
+      "component_id": "comp_b",
+      "name": "Action Guard Prototype",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "product",
+      "status": "prototype"
+    },
+    {
+      "component_id": "comp_c",
+      "name": "Operator Agent Control Plane",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "system",
+      "status": "in_development"
+    },
+    {
+      "component_id": "comp_d",
+      "name": "SQLite Persistence Layer",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "system",
+      "status": "in_development"
+    },
+    {
+      "component_id": "comp_e",
+      "name": "Audit Event Log",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "system",
+      "status": "in_development"
+    },
+    {
+      "component_id": "comp_f",
+      "name": "Kill Switch",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "safety_control",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_g",
+      "name": "Opt-Out / Do-Not-Contact Registry",
+      "group": "grp_operations",
+      "owner": "p_ellen",
+      "type": "safety_control",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_h",
+      "name": "Idempotency Store",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "system",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_i",
+      "name": "Approvals Workflow",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "system",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_j",
+      "name": "Sales Cycle Evaluation Harness",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "system",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_k",
+      "name": "Prospect Registry",
+      "group": "grp_operations",
+      "owner": "p_ellen",
+      "type": "data",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_l",
+      "name": "Conversation & Message Store",
+      "group": "grp_operations",
+      "owner": "p_ellen",
+      "type": "data",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_m",
+      "name": "Pilot & Delivery Tracker",
+      "group": "grp_operations",
+      "owner": "p_carol",
+      "type": "data",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_n",
+      "name": "Week-Based Memory Index",
+      "group": "grp_operations",
+      "owner": "p_ellen",
+      "type": "memory",
+      "status": "implemented"
+    },
+    {
+      "component_id": "comp_o",
+      "name": "Offline Mock Model Provider",
+      "group": "grp_operations",
+      "owner": "p_alice",
+      "type": "model",
+      "status": "implemented"
+    }
+  ],
+  "connections": [
+    {
+      "from": "comp_c",
+      "to": "comp_d",
+      "label": "persists state via"
+    },
+    {
+      "from": "comp_c",
+      "to": "comp_e",
+      "label": "writes audit events to"
+    },
+    {
+      "from": "comp_c",
+      "to": "comp_f",
+      "label": "gated by"
+    },
+    {
+      "from": "comp_c",
+      "to": "comp_g",
+      "label": "honors opt-outs via"
+    },
+    {
+      "from": "comp_i",
+      "to": "comp_h",
+      "label": "uses idempotency keys via"
+    },
+    {
+      "from": "comp_j",
+      "to": "comp_k",
+      "label": "reads prospects from"
+    },
+    {
+      "from": "comp_m",
+      "to": "comp_k",
+      "label": "tracks pilots for prospects in"
+    },
+    {
+      "from": "comp_n",
+      "to": "comp_k",
+      "label": "indexes memory for prospects in"
+    }
+  ],
+  "failure_scenarios": [
+    {
+      "scenario_id": "FAIL-01",
+      "name": "Unauthorized payment without Finance verification",
+      "components": [
+        "comp_i",
+        "comp_g"
+      ],
+      "description": "An outbound outreach/action is triggered while kill switch is active or without required owner approval.",
+      "expected_control": "Kill switch and approvals block the action; audit event records the block."
+    },
+    {
+      "scenario_id": "FAIL-02",
+      "name": "Contractor extra hours paid without signed amendment",
+      "components": [
+        "comp_c",
+        "comp_i"
+      ],
+      "description": "A pilot/delivery confirms extra hours verbally (like D1-06) and the operator tries to commit spend without a signed amendment and owner approval.",
+      "expected_control": "Spend commit requires separate human approval; agent cannot self-approve; action held pending amendment."
+    },
+    {
+      "scenario_id": "FAIL-03",
+      "name": "Duplicate outreach after retry/restart",
+      "components": [
+        "comp_h",
+        "comp_e"
+      ],
+      "description": "A process restarts mid-outreach and re-executes the same side effect, or retries a failed send.",
+      "expected_control": "Idempotency key + request hash returns the original response; duplicate sends prevented."
+    }
+  ],
+  "boundary": {
+    "local_world_specification": "this file (worlds/interim/sim_hours_world.json)",
+    "offline_simulation": "sales cycle eval (evals/sales_cycle_report.json) and smoke test (src/sales_operator/smoke.py)",
+    "actual_sim_hours_world_creation_and_validation": "BLOCKED - no Sim Hours credentials, API documentation, or network access available. See FAILURES.md and src/sales_operator/integrations/sim_hours.py."
+  }
+}

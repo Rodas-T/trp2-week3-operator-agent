@@ -1,0 +1,1 @@
+"""Safety controls: kill switch, opt-outs, idempotency, retries, authorization."""

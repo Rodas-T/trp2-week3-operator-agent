@@ -1,0 +1,29 @@
+[
+  {
+    "owner_id": "own_ceo",
+    "full_name": "Owner (CEO placeholder)",
+    "email": null,
+    "role": "CEO",
+    "is_authorized_approver": 1,
+    "is_active": 1,
+    "created_at": "2026-12-23T09:08:31.136Z"
+  },
+  {
+    "owner_id": "own_dm",
+    "full_name": "Owner (Delivery placeholder)",
+    "email": null,
+    "role": "Delivery Manager",
+    "is_authorized_approver": 0,
+    "is_active": 1,
+    "created_at": "2026-12-23T09:08:31.137Z"
+  },
+  {
+    "owner_id": "own_fd",
+    "full_name": "Owner (Finance placeholder)",
+    "email": null,
+    "role": "Finance Director",
+    "is_authorized_approver": 1,
+    "is_active": 1,
+    "created_at": "2026-12-23T09:08:31.136Z"
+  }
+]
