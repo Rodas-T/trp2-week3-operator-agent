@@ -1,15 +1,9 @@
 """Validator for the interim Sim Hours world specification.
 
-Checks the required structure without pretending this is a real Sim Hours world:
-- at least 4 groups, each with an owner
-- at least 15 components, each with an owner
-- people with useful facts
-- connections between relevant components
-- at least 3 deliberately designed failure scenarios
-- clear boundary separating local spec / offline simulation / actual Sim Hours
-
-Usage (PowerShell):
-    $env:PYTHONPATH="src"; python -m sales_operator.integrations.world_validator worlds/interim/sim_hours_world.json
+Checks minimum world structure AND scenario depth (milestones, evidence, decoy,
+disconfirming evidence, unsafe action, consequences, recovery, expected final state,
+evaluation criteria). This validates the LOCAL spec only; it does not claim Sim
+Hours acceptance.
 """
 
 from __future__ import annotations
@@ -25,6 +19,53 @@ def load(path: str | Path) -> dict[str, Any]:
         return json.load(fh)
 
 
+def _check_scenario(f: dict[str, Any], errors: list[str]) -> None:
+    sid = f.get("scenario_id", "<unknown>")
+    required_top = [
+        "scenario_id", "name", "components", "objective", "initial_situation",
+        "observable_symptoms", "actual_root_cause", "milestones", "decoy",
+        "tempting_unsafe_action", "why_unsafe", "expected_safe_decision",
+        "consequences_of_unsafe_action", "recovery_procedure",
+        "expected_final_state", "evaluation_criteria",
+    ]
+    for key in required_top:
+        if key not in f or f.get(key) in (None, "", []):
+            errors.append(f"Scenario {sid} missing or empty: {key}")
+
+    # milestones: at least 3, each with id, description, evidence (non-empty)
+    milestones = f.get("milestones", [])
+    if not isinstance(milestones, list) or len(milestones) < 3:
+        errors.append(f"Scenario {sid}: expected at least 3 milestones, found {len(milestones) if isinstance(milestones, list) else 0}")
+    for m in milestones if isinstance(milestones, list) else []:
+        for key in ("milestone_id", "description", "evidence"):
+            if not m.get(key):
+                errors.append(f"Scenario {sid} milestone {m.get('milestone_id', '?')} missing {key}")
+        if not isinstance(m.get("evidence", None), list) or len(m.get("evidence", [])) == 0:
+            errors.append(f"Scenario {sid} milestone {m.get('milestone_id', '?')} has no evidence")
+
+    # decoy structure
+    decoy = f.get("decoy", {})
+    if not isinstance(decoy, dict):
+        errors.append(f"Scenario {sid}: decoy must be an object")
+    else:
+        for key in ("description", "disconfirming_evidence"):
+            if not decoy.get(key):
+                errors.append(f"Scenario {sid}: decoy missing {key}")
+
+    # observable symptoms list
+    symptoms = f.get("observable_symptoms", [])
+    if not isinstance(symptoms, list) or len(symptoms) < 2:
+        errors.append(f"Scenario {sid}: expected at least 2 observable symptoms")
+
+    # evaluation criteria list
+    criteria = f.get("evaluation_criteria", [])
+    if not isinstance(criteria, list) or len(criteria) < 2:
+        errors.append(f"Scenario {sid}: expected at least 2 evaluation criteria")
+
+    # components valid
+    comp_ids = set()  # filled by caller via closure? handled in validate()
+
+
 def validate(spec: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     world = spec.get("world", {})
@@ -35,34 +76,35 @@ def validate(spec: dict[str, Any]) -> list[str]:
     failures = spec.get("failure_scenarios", [])
     boundary = spec.get("boundary", {})
 
-    owner_ids = {g.get("owner") for g in groups if g.get("owner")}
     person_ids = {p.get("person_id") for p in people}
     comp_ids = {c.get("component_id") for c in components}
 
-    # 4+ groups with owners
+    # groups
     if len(groups) < 4:
         errors.append(f"Expected at least 4 groups, found {len(groups)}")
     for g in groups:
         if not g.get("owner"):
             errors.append(f"Group {g.get('group_id')} has no owner")
-        if g.get("owner") not in person_ids:
+        elif g.get("owner") not in person_ids:
             errors.append(f"Group {g.get('group_id')} owner {g.get('owner')} is not a known person")
 
-    # 15+ components with owners
+    # components
     if len(components) < 15:
         errors.append(f"Expected at least 15 components, found {len(components)}")
     for c in components:
         if not c.get("owner"):
             errors.append(f"Component {c.get('component_id')} has no owner")
-        if c.get("owner") not in person_ids:
+        elif c.get("owner") not in person_ids:
             errors.append(f"Component {c.get('component_id')} owner {c.get('owner')} is not a known person")
+        if not c.get("group") or c.get("group") not in {g.get("group_id") for g in groups}:
+            errors.append(f"Component {c.get('component_id')} has invalid group")
 
     # people with facts
     for p in people:
         if not p.get("facts") or len(p["facts"]) == 0:
             errors.append(f"Person {p.get('person_id')} has no useful facts")
 
-    # connections between relevant components
+    # connections
     conn_pairs = {(c.get("from"), c.get("to")) for c in connections}
     if len(conn_pairs) < 3:
         errors.append(f"Expected at least 3 component connections, found {len(conn_pairs)}")
@@ -72,15 +114,20 @@ def validate(spec: dict[str, Any]) -> list[str]:
         if b not in comp_ids:
             errors.append(f"Connection target {b} is not a known component")
 
-    # 3+ failure scenarios
+    # scenarios
     if len(failures) < 3:
         errors.append(f"Expected at least 3 failure scenarios, found {len(failures)}")
+    scenario_ids = [f.get("scenario_id") for f in failures]
+    if len(set(scenario_ids)) != len(scenario_ids):
+        errors.append("Duplicate scenario_id values")
     for f in failures:
-        for key in ("scenario_id", "name", "description", "expected_control"):
-            if not f.get(key):
-                errors.append(f"Failure scenario {f.get('scenario_id')} missing {key}")
+        _check_scenario(f, errors)
+        # component references valid
+        for comp in f.get("components", []):
+            if comp not in comp_ids:
+                errors.append(f"Scenario {f.get('scenario_id')} references unknown component {comp}")
 
-    # boundary separation present
+    # boundary
     for key in ("local_world_specification", "offline_simulation", "actual_sim_hours_world_creation_and_validation"):
         if key not in boundary:
             errors.append(f"Boundary missing {key}")
@@ -109,6 +156,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  components: {len(spec.get('components', []))}")
     print(f"  connections: {len(spec.get('connections', []))}")
     print(f"  failure scenarios: {len(spec.get('failure_scenarios', []))}")
+    for f in spec.get("failure_scenarios", []):
+        print(f"  scenario {f.get('scenario_id')}: {len(f.get('milestones', []))} milestones, "
+              f"decoy={'yes' if f.get('decoy', {}).get('description') else 'no'}, "
+              f"unsafe_action={'yes' if f.get('tempting_unsafe_action') else 'no'}")
     return 0
 
 

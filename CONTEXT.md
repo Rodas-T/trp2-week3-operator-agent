@@ -25,8 +25,8 @@ No real identities. No real customer records invented.
 ## Sim Hours context
 No Sim Hours credentials, API documentation, or network access available. The interim
 world specification is local only (worlds/interim/sim_hours_world.json): 4 groups,
-15 components, 5 people, 8 connections, 3 failure scenarios. Validated by
-world_validator.py. Actual Sim Hours world creation/validation is BLOCKED (see FAILURES.md).
+15 components, 7 people, 8 connections, 3 failure scenarios (each with 3 milestones,
+credible decoy, unsafe action, consequences, recovery). Validated by world_validator.py. Actual Sim Hours world creation/validation is BLOCKED (see FAILURES.md).
 
 ## Evaluation context
 Offline sales-cycle evaluation: 30 simulated prospects (seeded, deterministic), 4-week

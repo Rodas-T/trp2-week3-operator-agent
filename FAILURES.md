@@ -1,7 +1,7 @@
 # Failures — TRP2 Week 3 Operator Agent
 
 ## Verified (tests pass)
-All 21 pytest tests pass; smoke test passes (10 checks); sales-cycle evaluation runs
+All 30 pytest tests pass; smoke test passes (10 checks); sales-cycle evaluation runs
 and produces actual output (evals/sales_cycle_report.json). See RESULTS.md.
 
 ## Incomplete (implemented but not end-to-end verified with humans)

@@ -29,7 +29,7 @@ src/sales_operator/        # Python package (import as sales_operator)
   evals/                   # 30-prospect, 4-week offline sales-cycle evaluation
   smoke.py                 # Offline smoke test
   cli.py                   # PowerShell-friendly CLI
-tests/                     # pytest suite (21 tests, all passing)
+tests/                     # pytest suite (30 tests, all passing)
 evals/                     # Evaluation reports (JSON + MD)
 memory/                    # Week-based memory snapshots (JSON)
 traces/                    # (reserved) traces

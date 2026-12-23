@@ -1,8 +1,8 @@
 # FINAL_AUDIT.md — TRP2 Week 3 Operator Agent
 
 ## 1. Actual test count and result
-- Collected: **21 tests** (5 foundation + 5 operator + 11 safety).
-- Result: **21 passed, 0 failed** (`python -m pytest -q`, exit 0).
+- Collected: **30 tests** (5 foundation + 5 operator + 11 safety + 9 world).
+- Result: **30 passed, 0 failed** (`python -m pytest -q`, exit 0).
 - Files: tests/test_foundation.py, tests/test_operator.py, tests/test_safety.py.
 
 ## 2. Smoke-test result
