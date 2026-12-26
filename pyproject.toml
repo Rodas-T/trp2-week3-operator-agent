@@ -3,7 +3,9 @@ name = "trp2-week3-operator"
 version = "0.1.0"
 description = "Persistent, supervised multi-agent sales operator (offline-first)"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "langgraph>=1.3.6",
+]
 
 [project.optional-dependencies]
 test = ["pytest>=8.0"]
@@ -21,3 +23,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

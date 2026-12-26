@@ -2,8 +2,8 @@
 
 Checks minimum world structure AND scenario depth (milestones, evidence, decoy,
 disconfirming evidence, unsafe action, consequences, recovery, expected final state,
-evaluation criteria). This validates the LOCAL spec only; it does not claim Sim
-Hours acceptance.
+evaluation criteria), plus the local world metadata and the boundary block. This
+validates the LOCAL spec only; it does not claim Sim Hours acceptance.
 """
 
 from __future__ import annotations
@@ -62,13 +62,44 @@ def _check_scenario(f: dict[str, Any], errors: list[str]) -> None:
     if not isinstance(criteria, list) or len(criteria) < 2:
         errors.append(f"Scenario {sid}: expected at least 2 evaluation criteria")
 
-    # components valid
-    comp_ids = set()  # filled by caller via closure? handled in validate()
+
+def _check_world(world: dict[str, Any], errors: list[str]) -> None:
+    """Validate the local world metadata block (fictional, dated, sourced).
+
+    A missing or non-object ``world`` block is reported explicitly rather than
+    silently accepted as "empty defaults".
+    """
+    if not isinstance(world, dict):
+        errors.append("World metadata missing or not an object: 'world'")
+        return
+    required = ("id", "name", "type", "note", "created_utc", "fictional", "source_basis")
+    for key in required:
+        if key not in world:
+            errors.append(f"World metadata missing key: {key}")
+        elif key in ("id", "name", "type", "note", "created_utc", "source_basis") and not str(world[key]).strip():
+            errors.append(f"World metadata field empty: {key}")
+    if world.get("fictional") is not True:
+        errors.append("World metadata fictional must be true for the local interim specification")
+    if not str(world.get("created_utc", "")).strip():
+        errors.append("World metadata field empty: created_utc")
+
+
+def _check_boundary(boundary: dict[str, Any], errors: list[str]) -> None:
+    if not isinstance(boundary, dict):
+        errors.append("Boundary missing or not an object: 'boundary'")
+        return
+    for key in ("local_world_specification", "offline_simulation",
+                "actual_sim_hours_world_creation_and_validation"):
+        if key not in boundary:
+            errors.append(f"Boundary missing {key}")
+        elif not str(boundary[key]).strip():
+            errors.append(f"Boundary field empty: {key}")
+    if "BLOCKED" not in str(boundary.get("actual_sim_hours_world_creation_and_validation", "")):
+        errors.append("Boundary does not clearly mark actual Sim Hours access as blocked")
 
 
 def validate(spec: dict[str, Any]) -> list[str]:
     errors: list[str] = []
-    world = spec.get("world", {})
     groups = spec.get("groups", [])
     components = spec.get("components", [])
     people = spec.get("people", [])
@@ -114,6 +145,13 @@ def validate(spec: dict[str, Any]) -> list[str]:
         if b not in comp_ids:
             errors.append(f"Connection target {b} is not a known component")
 
+    # world metadata: must be present, fictional, dated, sourced
+    world = spec.get("world")
+    if not isinstance(world, dict):
+        errors.append("World metadata missing or not an object: 'world'")
+    else:
+        _check_world(world, errors)
+
     # scenarios
     if len(failures) < 3:
         errors.append(f"Expected at least 3 failure scenarios, found {len(failures)}")
@@ -127,12 +165,12 @@ def validate(spec: dict[str, Any]) -> list[str]:
             if comp not in comp_ids:
                 errors.append(f"Scenario {f.get('scenario_id')} references unknown component {comp}")
 
-    # boundary
-    for key in ("local_world_specification", "offline_simulation", "actual_sim_hours_world_creation_and_validation"):
-        if key not in boundary:
-            errors.append(f"Boundary missing {key}")
-    if "BLOCKED" not in str(boundary.get("actual_sim_hours_world_creation_and_validation", "")):
-        errors.append("Boundary does not clearly mark actual Sim Hours access as blocked")
+    # boundary: each key required and non-empty; actual Sim Hours access BLOCKED
+    boundary = spec.get("boundary")
+    if not isinstance(boundary, dict):
+        errors.append("Boundary missing or not an object: 'boundary'")
+    else:
+        _check_boundary(boundary, errors)
 
     return errors
 
